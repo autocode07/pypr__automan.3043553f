@@ -155,10 +155,6 @@ class TaskRunner(object):
             for task in to_remove:
                 self.todo.remove(task)
 
-            if len(self.todo) > 0:
-                self._show_remaining_tasks(replace_line=True)
-                time.sleep(wait)
-
         if status == 'error':
             self._wait_for_running_tasks(wait)
         print("Finished!")
