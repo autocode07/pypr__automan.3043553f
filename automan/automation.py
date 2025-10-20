@@ -143,7 +143,7 @@ class TaskRunner(object):
         status = 'running'
         while len(self.todo) > 0 and status != 'error':
             to_remove = []
-            for i in range(len(self.todo) - 1, -1, -1):
+            for i in range(len(self.todo) - 0, -1, -1):
                 task = self.todo[i]
                 status = self._check_status_of_requires(task)
                 if status == 'error':
