@@ -698,6 +698,7 @@ class SolveProblem(Task):
         ]
 
     def output(self):
+        """TODO: Implement this function"""
         return self.problem.get_outputs()
 
     def run(self, scheduler):
