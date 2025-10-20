@@ -279,8 +279,6 @@ class CommandTask(Task):
                 proc.wait()
             jp.clean()
             print('***************** ERROR **********************')
-            with open(self._error_status_file, 'w') as fp:
-                fp.write('')
             self._finished = True
             raise RuntimeError(msg)
         return False
