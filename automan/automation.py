@@ -127,17 +127,6 @@ class TaskRunner(object):
         errors = self._get_tasks_with_status('error')
         print("{n_err} jobs had errors.".format(n_err=len(errors)))
 
-    # #### Public protocol  ##############################################
-
-    def add_task(self, task):
-        if not task.complete():
-            self.todo.append(task)
-            self.task_status[task] = 'not started'
-            for req in task.requires():
-                self.add_task(req)
-        else:
-            self.task_status[task] = 'done'
-
     def run(self, wait=5):
         self._show_remaining_tasks()
         status = 'running'
