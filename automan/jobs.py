@@ -454,19 +454,8 @@ class Scheduler(object):
         return w
 
     def _get_active_workers(self):
-        completed = []
-        workers = set()
-        for job in self.jobs:
-            if job.status() in ['error', 'done']:
-                completed.append(job)
-            else:
-                workers.add(job.worker.host)
-
-        for job in completed:
-            self.jobs.remove(job)
-            self._completed_jobs.append(job)
-
-        return workers
+        """TODO: Implement this function"""
+        pass
 
     def _rotate_existing_workers(self):
         worker = self.workers[0]

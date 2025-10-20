@@ -247,20 +247,6 @@ class CommandTask(Task):
         else:
             return self.job.status() == 'done'
 
-    def _check_if_copy_complete(self):
-        proc = self._copy_proc
-        if proc is None:
-            # Local job so no copy needed.
-            return True
-        else:
-            if proc.poll() is None:
-                return False
-            else:
-                if self.job_proxy is not None:
-                    self.job_proxy.clean()
-                    self._finished = True
-                return True
-
     def _copy_output_and_check_status(self):
         jp = self.job_proxy
         status = jp.status()
