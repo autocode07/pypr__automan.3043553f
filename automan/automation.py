@@ -805,15 +805,14 @@ class Automator(object):
         elif len(args.host) == 0 and args.update_remote:
             self.cluster_manager.update(not args.no_rebuild)
 
-        problem_classes = self._select_problem_classes(args.problem)
-        task = RunAll(
-            simulation_dir=self.simulation_dir,
-            output_dir=self.output_dir,
-            problem_classes=problem_classes,
-            force=args.force, match=args.match
-        )
-
-        self.scheduler = self.cluster_manager.create_scheduler()
+    def _check_positional_arguments(self, problems):
+        lower_names = [x.lower() for x in names]
+        if problems != 'all':
+            for p in problems:
+                if p.lower() not in lower_names:
+                    print("ERROR: %s not a valid problem!" % p)
+                    print("Valid names are %s" % ', '.join(names))
+                    self.parser.exit(1)
         self.runner = TaskRunner([task], self.scheduler)
         self.runner.run()
 
