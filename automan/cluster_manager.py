@@ -273,9 +273,6 @@ class ClusterManager(object):
                     f.write(code)
 
         script_files = [os.path.join(scripts_dir, x) for x in scripts]
-        for fname in script_files:
-            mode = os.stat(fname).st_mode
-            os.chmod(fname, mode | stat.S_IXUSR | stat.S_IXGRP)
 
         path = os.path.join(home, self.root, self.project_name,
                             '.' + self.root)
