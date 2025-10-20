@@ -172,6 +172,21 @@ class CommandTask(Task):
 
     """
 
+    def clean(self):
+        """Clean out any generated results.
+
+        This completely removes the output directory.
+
+        """
+        if os.path.exists(self.output_dir):
+            shutil.rmtree(self.output_dir)
+
+    def run(self, scheduler):
+        # Remove the error status file if it exists and we are going to run.
+        if os.path.exists(self._error_status_file):
+            os.remove(self._error_status_file)
+        self.job_proxy = scheduler.submit(self.job)
+
     def __init__(self, command, output_dir, job_info=None):
         """Constructor
 
@@ -201,6 +216,15 @@ class CommandTask(Task):
         )
         self._job = None
 
+    def _is_done(self):
+        """Returns True if the simulation completed.
+        """
+        if (not os.path.exists(self.output_dir)) \
+           or os.path.exists(self._error_status_file):
+            return False
+        else:
+            return self.job.status() == 'done'
+
     # #### Public protocol ###########################################
 
     def complete(self):
@@ -212,21 +236,6 @@ class CommandTask(Task):
         else:
             return self._copy_output_and_check_status()
 
-    def run(self, scheduler):
-        # Remove the error status file if it exists and we are going to run.
-        if os.path.exists(self._error_status_file):
-            os.remove(self._error_status_file)
-        self.job_proxy = scheduler.submit(self.job)
-
-    def clean(self):
-        """Clean out any generated results.
-
-        This completely removes the output directory.
-
-        """
-        if os.path.exists(self.output_dir):
-            shutil.rmtree(self.output_dir)
-
     # #### Private protocol ###########################################
 
     @property
@@ -237,29 +246,6 @@ class CommandTask(Task):
                 **self.job_info
             )
         return self._job
-
-    def _is_done(self):
-        """Returns True if the simulation completed.
-        """
-        if (not os.path.exists(self.output_dir)) \
-           or os.path.exists(self._error_status_file):
-            return False
-        else:
-            return self.job.status() == 'done'
-
-    def _check_if_copy_complete(self):
-        proc = self._copy_proc
-        if proc is None:
-            # Local job so no copy needed.
-            return True
-        else:
-            if proc.poll() is None:
-                return False
-            else:
-                if self.job_proxy is not None:
-                    self.job_proxy.clean()
-                    self._finished = True
-                return True
 
     def _copy_output_and_check_status(self):
         jp = self.job_proxy
@@ -284,6 +270,20 @@ class CommandTask(Task):
             self._finished = True
             raise RuntimeError(msg)
         return False
+
+    def _check_if_copy_complete(self):
+        proc = self._copy_proc
+        if proc is None:
+            # Local job so no copy needed.
+            return True
+        else:
+            if proc.poll() is None:
+                return False
+            else:
+                if self.job_proxy is not None:
+                    self.job_proxy.clean()
+                    self._finished = True
+                return True
 
 
 class PySPHTask(CommandTask):
